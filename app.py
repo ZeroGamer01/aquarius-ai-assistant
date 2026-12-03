@@ -1,6 +1,7 @@
 
 import streamlit as st
 from google import genai
+import time
 
 # Page configuration
 st.set_page_config(
@@ -90,11 +91,21 @@ if prompt:
                 for m in st.session_state.messages
             ]
 
-            with st.spinner("Aquarius is thinking..."):
-                response = client.models.generate_content(
-                    model="gemini-3.8-flash",
-                    contents=history
-                )
+            
+with st.spinner("Aquarius is thinking..."):
+    for attempt in range(4):
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=history
+            )
+            break
+
+        except Exception as error:
+            if ("503" in str(error) or "UNAVAILABLE" in str(error)) and attempt < 3:
+                time.sleep(2 ** (attempt + 1))
+            else:
+                raise
 
             answer = response.text or "I couldn't generate a response."
             st.markdown(answer)
