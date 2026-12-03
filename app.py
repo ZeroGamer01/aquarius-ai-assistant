@@ -83,15 +83,14 @@ if prompt:
             api_key = st.secrets["GEMINI_API_KEY"]
             client = genai.Client(api_key=api_key)
 
-            history = [
-                {
-                    "role": m["role"],
-                    "parts": [{"text": m["content"]}]
-                }
-                for m in st.session_state.messages
-            ]
-
             
+history = [
+    {
+        "role": "model" if m["role"] == "assistant" else "user",
+        "parts": [{"text": m["content"]}]
+    }
+    for m in st.session_state.messages
+]   
 
             with st.spinner("Aquarius is thinking..."):
                 for attempt in range(4):
