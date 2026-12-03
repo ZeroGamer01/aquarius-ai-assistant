@@ -92,20 +92,22 @@ if prompt:
             ]
 
             
-with st.spinner("Aquarius is thinking..."):
-    for attempt in range(4):
-        try:
-            response = client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=history
-            )
-            break
 
-        except Exception as error:
-            if ("503" in str(error) or "UNAVAILABLE" in str(error)) and attempt < 3:
-                time.sleep(2 ** (attempt + 1))
-            else:
-                raise
+            with st.spinner("Aquarius is thinking..."):
+                for attempt in range(4):
+                    try:
+                        response = client.models.generate_content(
+                            model="gemini-3.8-flash",
+                            contents=history
+                        )
+                        break
+
+                    except Exception as error:
+                        if ("503" in str(error) or "UNAVAILABLE" in str(error)) and attempt < 3:
+                            time.sleep(2 ** (attempt + 1))
+                        else:
+                            raise
+
 
             answer = response.text or "I couldn't generate a response."
             st.markdown(answer)
